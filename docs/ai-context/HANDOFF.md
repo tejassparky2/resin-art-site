@@ -59,7 +59,7 @@ npm run build && npm run test:e2e
 5. Rewrite gift guides, guides and FAQ for resin, keep the same structure (it ranks).
 6. Replace every placeholder in `public/showcase/` and `public/videos/` with real work, or remove those sections.
 7. Update tests as you change wording; keep `npm test` and the Playwright suite green before every deploy.
-8. Deploy: `Dockerfile` or `deploy/install.sh` with `deploy/ORACLE-VPS.md` (any Ubuntu VPS; Caddy + optional Cloudflare Tunnel). Put secrets only in the server env file, never in the repo.
+8. Deploy: **follow `docs/SETUP-A-TO-Z.md`** (domain, Cloudflare, certificate, VPS, tunnel, email, payments, search engines, backups). In short: `Dockerfile` or `deploy/install.sh` with `deploy/ORACLE-VPS.md` (any Ubuntu VPS; Caddy + optional Cloudflare Tunnel). Put secrets only in the server env file, never in the repo.
 9. After launch: Google Search Console + Bing Webmaster Tools (verify, submit sitemap), IndexNow key, Google Business Profile if the artist has a studio people can visit, Instagram/Pinterest links in Admin → Settings (they go into `sameAs`).
 
 ## Rules that worked for Yours3D
