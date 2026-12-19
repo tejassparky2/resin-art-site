@@ -1,0 +1,670 @@
+@import "tailwindcss";
+
+/*
+ * Yours3D design tokens (brand pack): ink black #111214, gold #C9A96E,
+ * cream #F4EFE6, Lora headings. Gold is decorative; text that needs to be
+ * read uses the deeper gold (--accent, #7E6638) for contrast on cream.
+ * Light theme only (product photos and figurine renders sit on white).
+ */
+:root {
+  --background: #f4efe6;
+  --surface: #fffdf9;
+  --foreground: #111214;
+  --muted: #ebe4d7;
+  --muted-foreground: #5e5a52;
+  --border: #e2d8c6;
+  --primary: #111214;
+  --primary-hover: #2b2c30;
+  --primary-foreground: #f4efe6;
+  --primary-soft: #efe5d1;
+  --accent: #7e6638;
+  --accent-soft: #f1e6cf;
+  --gold: #c9a96e;
+  --gold-light: #e6cd98;
+  --sun: #d9a93b;
+  --sun-soft: #f9efd4;
+  --mint: #17784f;
+  --mint-soft: #e2f1e8;
+  --destructive: #c8373d;
+  --whatsapp: #1fa855;
+  --ring: #7e6638;
+  --y3d-shadow-soft: 0 1px 2px rgb(17 18 20 / 0.04), 0 8px 24px -12px rgb(17 18 20 / 0.12);
+  --y3d-shadow-lift: 0 2px 4px rgb(17 18 20 / 0.05), 0 20px 40px -18px rgb(17 18 20 / 0.3);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-sun: var(--sun);
+  --color-sun-soft: var(--sun-soft);
+  --color-mint: var(--mint);
+  --color-mint-soft: var(--mint-soft);
+  --color-destructive: var(--destructive);
+  --color-whatsapp: var(--whatsapp);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), Georgia, "Times New Roman", serif;
+
+  --shadow-soft: var(--y3d-shadow-soft);
+  --shadow-lift: var(--y3d-shadow-lift);
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-pop: pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(6px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Friendly dotted canvas used behind hero and studio empty state. */
+@utility bg-dots {
+  background-image: radial-gradient(rgb(126 102 56 / 0.16) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@utility skeleton {
+  background: linear-gradient(90deg, var(--muted) 0%, #f8f3ea 50%, var(--muted) 100%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* Markdown inside chat bubbles. */
+.prose-chat > * + * {
+  margin-top: 0.5em;
+}
+.prose-chat ul {
+  list-style: disc;
+  padding-left: 1.25em;
+}
+.prose-chat ol {
+  list-style: decimal;
+  padding-left: 1.25em;
+}
+.prose-chat a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose-chat strong {
+  font-weight: 650;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── 3D print stage (home hero) ─────────────────────────────────────────
+ * The brand's layered "Y" prints itself layer by layer on a glowing bed.
+ * Pure CSS: no WebGL, nothing heavy for phones. */
+.y3d-stage {
+  perspective: 1100px;
+}
+.y3d-bed {
+  transform: rotateX(70deg);
+  background-image:
+    linear-gradient(rgb(201 169 110 / 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(201 169 110 / 0.22) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(closest-side, black 45%, transparent);
+}
+.y3d-turn {
+  transform-style: preserve-3d;
+  animation: y3d-turn 9s ease-in-out infinite alternate;
+}
+.y3d-build {
+  animation: y3d-build 8s infinite;
+}
+.y3d-head {
+  animation: y3d-head 8s infinite;
+}
+.y3d-nozzle {
+  animation: y3d-sweep 0.42s ease-in-out infinite alternate;
+}
+.y3d-float {
+  animation: float 6s ease-in-out infinite;
+}
+@keyframes y3d-turn {
+  from { transform: rotateY(-30deg) rotateX(6deg); }
+  to { transform: rotateY(30deg) rotateX(-4deg); }
+}
+@keyframes y3d-build {
+  0% { clip-path: inset(100% 0 0 0); opacity: 1; animation-timing-function: steps(16, end); }
+  68% { clip-path: inset(0 0 0 0); opacity: 1; }
+  90% { clip-path: inset(0 0 0 0); opacity: 1; }
+  100% { clip-path: inset(0 0 0 0); opacity: 0; }
+}
+@keyframes y3d-head {
+  0% { top: 100%; opacity: 1; animation-timing-function: steps(16, end); }
+  68% { top: 0%; opacity: 1; }
+  80% { top: -14%; opacity: 0; }
+  100% { top: 100%; opacity: 0; }
+}
+@keyframes y3d-sweep {
+  from { transform: translateX(-42%); }
+  to { transform: translateX(42%); }
+}
+
+/* Real product photos drifting past in perspective. */
+.y3d-marquee {
+  animation: y3d-marquee 45s linear infinite;
+}
+.y3d-marquee:hover {
+  animation-play-state: paused;
+}
+@keyframes y3d-marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* Thin "print layers" across the top of a card. */
+.y3d-layers {
+  background-image: repeating-linear-gradient(to bottom, rgb(201 169 110 / 0.22) 0 1px, transparent 1px 6px);
+  background-size: 100% 30px;
+  background-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .y3d-build { animation: none; clip-path: none; opacity: 1; }
+  .y3d-head { display: none; }
+  .y3d-turn, .y3d-marquee, .y3d-float { animation: none; }
+}
+
+/* ── Motion: scroll, open & close ───────────────────────────────────────
+ * Scroll effects use native scroll-driven animations (no JS): browsers
+ * without them simply show everything in place. Nothing moves for visitors
+ * who ask for reduced motion. */
+@keyframes y3d-reveal {
+  from { opacity: 0; transform: perspective(1000px) translateY(56px) rotateX(16deg) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes y3d-drift {
+  to { opacity: 0.35; transform: perspective(1200px) translateY(-70px) rotateX(10deg) scale(0.96); }
+}
+@keyframes y3d-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes y3d-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes y3d-fade-out {
+  to { opacity: 0; }
+}
+@keyframes y3d-dialog-in {
+  from { opacity: 0; transform: perspective(900px) rotateX(14deg) translateY(28px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes y3d-dialog-out {
+  to { opacity: 0; transform: perspective(900px) rotateX(-10deg) translateY(16px) scale(0.96); }
+}
+@keyframes y3d-bump {
+  0% { transform: scale(0.4) rotate(-20deg); }
+  60% { transform: scale(1.25) rotate(6deg); }
+  100% { transform: none; }
+}
+
+/* Hidden unless the browser can drive them from the scroll position. */
+.y3d-progress {
+  transform: scaleX(0);
+}
+.y3d-header-fade {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .y3d-drift {
+      animation: y3d-drift linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 90%;
+    }
+    .y3d-progress {
+      animation: y3d-progress linear both;
+      animation-timeline: scroll(root);
+    }
+    .y3d-header-fade {
+      animation: y3d-fade-in linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 160px;
+    }
+  }
+  /* Yours3D: only pages you navigate to fade in ([data-nav], set by PageFade). The first page of a
+     visit is shown at once: under a fade from opacity 0 Chrome counts the main photo as painted
+     late (Largest Contentful Paint). `isolation` keeps the stacking the fade used to give the page. */
+  .y3d-page {
+    isolation: isolate;
+  }
+  html[data-theme="sparky"] .y3d-page,
+  .y3d-page[data-nav] {
+    animation: y3d-fade-in 0.45s ease-out both;
+  }
+  .y3d-bump {
+    animation: y3d-bump 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+  .y3d-dialog-overlay[data-state="open"] { animation: y3d-fade-in 0.25s ease-out; }
+  .y3d-dialog-overlay[data-state="closed"] { animation: y3d-fade-out 0.2s ease-in forwards; }
+  .y3d-dialog[data-state="open"] { animation: y3d-dialog-in 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.15); }
+  .y3d-dialog[data-state="closed"] { animation: y3d-dialog-out 0.2s ease-in forwards; }
+
+  /* FAQ answers unfold (Chromium; elsewhere they open instantly). */
+  .y3d-details {
+    interpolate-size: allow-keywords;
+  }
+  .y3d-details::details-content {
+    block-size: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: perspective(700px) rotateX(-14deg);
+    transform-origin: top;
+    transition: block-size 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), content-visibility 0.45s allow-discrete;
+  }
+  .y3d-details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Interactive 3D tilt (components/ui/tilt.tsx) ─────────────────────── */
+.y3d-tilt {
+  position: relative;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .y3d-tilt {
+    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  }
+}
+.y3d-tilt[data-active] {
+  transition: transform 0.1s linear;
+}
+.y3d-tilt::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 233 186 / 0.32), transparent 55%);
+}
+.y3d-tilt[data-active]::after {
+  opacity: 1;
+}
+
+/* ── Studio ─────────────────────────────────────────────────────────── */
+@keyframes y3d-deal {
+  from { opacity: 0; transform: perspective(1000px) rotateY(-75deg) translateX(-30px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes y3d-flip {
+  from { opacity: 0.2; transform: perspective(900px) rotateY(-100deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes y3d-rise {
+  from { opacity: 0; transform: perspective(800px) translateY(14px) rotateX(-14deg); }
+  to { opacity: 1; transform: none; }
+}
+.y3d-bed-soft {
+  background-image:
+    linear-gradient(rgb(201 169 110 / 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(201 169 110 / 0.16) 1px, transparent 1px);
+  background-size: 34px 34px;
+  transform: perspective(700px) rotateX(64deg);
+  transform-origin: bottom;
+  mask-image: linear-gradient(to top, black, transparent 85%);
+}
+.y3d-build-fast {
+  animation-duration: 3.4s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .y3d-deal { animation: y3d-deal 0.7s cubic-bezier(0.2, 0.85, 0.25, 1.1) both; }
+  .y3d-flip { animation: y3d-flip 0.55s cubic-bezier(0.2, 0.85, 0.25, 1.05) both; }
+  .y3d-rise { animation: y3d-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .y3d-tilt { transform: none !important; }
+}
+
+/* ── Phones: fewer, cheaper effects; 3D comes from swipes and tilting ── */
+
+/* Loops pause while their section is off screen (components/site/offscreen-pause.tsx). */
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}
+
+@media (hover: none) {
+  /* No floating chips or perspective marquee on touch screens. */
+  .y3d-float {
+    animation: none;
+  }
+  .y3d-marquee-tilt {
+    transform: none !important;
+  }
+}
+
+/* Swipeable coverflow: cards turn in 3D as they slide past (transform/opacity only). */
+@keyframes y3d-cover {
+  0% { transform: perspective(900px) rotateY(42deg) scale(0.86); opacity: 0.55; }
+  50% { transform: perspective(900px) rotateY(0deg) scale(1); opacity: 1; }
+  100% { transform: perspective(900px) rotateY(-42deg) scale(0.86); opacity: 0.55; }
+}
+@media (max-width: 639.98px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view(inline)) {
+    .y3d-coverflow > * {
+      animation: y3d-cover linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+
+/* Phone tilt (components/site/gyro.tsx sets --tilt-x/--tilt-y on <html>). */
+html[data-gyro] .y3d-tilt {
+  transform: perspective(1100px) rotateX(calc(var(--tilt-y, 0) * 0.6deg)) rotateY(calc(var(--tilt-x, 0) * 0.6deg));
+  transition: transform 0.2s linear;
+}
+html[data-gyro] .y3d-tilt::after {
+  opacity: 0.8;
+  --gx: calc(50% + var(--tilt-x, 0) * 4%);
+  --gy: calc(50% - var(--tilt-y, 0) * 4%);
+}
+html[data-gyro] .y3d-gyro {
+  transform: perspective(1000px) rotateX(calc(var(--tilt-y, 0) * 1.4deg)) rotateY(calc(var(--tilt-x, 0) * 1.8deg));
+  transition: transform 0.2s linear;
+}
+
+/* ── Bold motion for every browser (components/site/motion-runtime.tsx) ── */
+
+/* .y3d-reveal content is always visible: it used to start hidden and fold up
+ * once scrolled into view, but on some phones nothing showed until the visitor
+ * scrolled (owner asked to remove it, 1 Nov 2026). The runtime still marks
+ * [data-in] for the small fan-out effect on the gift cards. */
+
+/* The hero print turns away in 3D as you scroll past it. */
+.y3d-spin {
+  transform: perspective(1000px) rotateY(calc(var(--spin-p, 0) * 70deg)) rotateX(calc(var(--spin-p, 0) * 18deg))
+    scale(calc(1 - var(--spin-p, 0) * 0.18));
+}
+
+/* Product photos drift against the scroll inside their frame (depth). */
+.y3d-parallax {
+  transform: translateY(calc(var(--par, 0) * -7%)) scale(1.14);
+}
+
+/* Real depth for the gold Y: its silhouette stacked like print layers. */
+.y3d-extrude {
+  transform-style: preserve-3d;
+}
+
+/* The little size figure waves hi. */
+@keyframes y3d-hi {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-14deg); }
+  75% { transform: rotate(10deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .y3d-hi { transform-box: fill-box; transform-origin: 20% 100%; animation: y3d-hi 1.4s ease-in-out infinite; }
+}
+
+/* ── Gift finder + bento (components/site/gift-finder.tsx, why-bento.tsx) ── */
+.y3d-fan-l { transform: translateX(-34%) rotate(-9deg); z-index: 1; }
+.y3d-fan-r { transform: translateX(34%) rotate(7deg) translateY(-6%); z-index: 2; }
+/* Stacked until the tile scrolls in, then the two previews fan out. */
+.y3d-js .y3d-reveal:not([data-in]) .y3d-fan-l,
+.y3d-js .y3d-reveal:not([data-in]) .y3d-fan-r { transform: none; }
+.group:hover .y3d-fan-l { transform: translateX(-40%) rotate(-12deg); }
+.group:hover .y3d-fan-r { transform: translateX(40%) rotate(10deg) translateY(-8%); }
+
+@keyframes y3d-layer-in {
+  0%, 8% { transform: scaleX(0); opacity: 0; }
+  20%, 85% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+@keyframes y3d-tick-in {
+  0%, 10% { transform: scale(0); }
+  22%, 88% { transform: scale(1); }
+  100% { transform: scale(0); }
+}
+@keyframes y3d-chat-in {
+  0%, 8% { transform: translateY(8px) scale(0.9); opacity: 0; }
+  18%, 88% { transform: none; opacity: 1; }
+  100% { transform: none; opacity: 0; }
+}
+@keyframes y3d-gift-wiggle {
+  0%, 100% { transform: rotate(0); }
+  30% { transform: rotate(-10deg) scale(1.08); }
+  60% { transform: rotate(8deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .y3d-layer { transform-origin: center; animation: y3d-layer-in 4.8s calc(var(--l) * 0.22s) ease-out infinite both; }
+  .y3d-tick { animation: y3d-tick-in 4.8s calc(var(--l) * 0.5s + 0.3s) cubic-bezier(0.2, 1.4, 0.4, 1) infinite both; }
+  .y3d-chat { animation: y3d-chat-in 5.2s calc(var(--l) * 1.1s + 0.3s) ease-out infinite both; }
+  .group:hover .y3d-gift-icon { animation: y3d-gift-wiggle 0.6s ease-in-out; }
+}
+
+/* ── Sparky3D Craft Co (SITE_THEME=sparky) ────────────────────────────────
+ * Street-pop: white, electric orange, black; sharp corners, hard offset
+ * shadows, one wide grotesk (Archivo). Unlayered on purpose, so these beat
+ * Tailwind's layered utilities. yours3dindia.com never sets data-theme. */
+:root[data-theme="sparky"] {
+  --background: #ffffff;
+  --surface: #f4f4ef;
+  --foreground: #0a0a0a;
+  --muted: #ececE6;
+  --muted-foreground: #4f4f4a;
+  --border: #d4d4cb;
+  --primary: #0a0a0a;
+  --primary-hover: #262626;
+  --primary-foreground: #ffffff;
+  --primary-soft: #ffe7d9;
+  --accent: #c2410c;
+  --accent-soft: #ffeee4;
+  --gold: #ff5b14;
+  --gold-light: #ff9a5c;
+  --sun: #ffd400;
+  --sun-soft: #fff6c2;
+  --ring: #ff5b14;
+  --orange: #ff5b14;
+  --orange-hover: #ff7a3d;
+  --y3d-shadow-soft: 3px 3px 0 #0a0a0a;
+  --y3d-shadow-lift: 6px 6px 0 #0a0a0a;
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 5px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
+  --radius-4xl: 10px;
+  --font-display-face: var(--font-sparky);
+  --font-body: var(--font-sparky);
+}
+[data-theme="sparky"] body {
+  font-family: var(--font-sparky), ui-sans-serif, system-ui, sans-serif;
+}
+[data-theme="sparky"] :is(h1, h2, h3) {
+  font-family: var(--font-sparky), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+  font-stretch: 110%;
+  letter-spacing: -0.02em;
+}
+[data-theme="sparky"] h1 {
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+[data-theme="sparky"] ::selection {
+  background: var(--orange);
+  color: #0a0a0a;
+}
+[data-theme="sparky"] .bg-dots {
+  background-image: radial-gradient(rgb(10 10 10 / 0.13) 1px, transparent 1px);
+}
+/* Buttons: square stickers with a hard shadow that "press" in. */
+[data-theme="sparky"] .y3d-btn {
+  border-radius: 4px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+[data-theme="sparky"] .y3d-btn-primary {
+  background: var(--orange);
+  color: #0a0a0a;
+  border: 2px solid #0a0a0a;
+  box-shadow: 3px 3px 0 #0a0a0a;
+}
+[data-theme="sparky"] .y3d-btn-primary:hover {
+  background: var(--orange-hover);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #0a0a0a;
+}
+[data-theme="sparky"] .y3d-btn-primary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #0a0a0a;
+}
+[data-theme="sparky"] .y3d-btn-outline {
+  border-width: 2px;
+}
+/* Header: white bar, thick black rule, loud uppercase nav. */
+[data-theme="sparky"] .y3d-site-header {
+  border-bottom: 3px solid #0a0a0a;
+  background: #ffffff;
+}
+[data-theme="sparky"] .y3d-nav-link {
+  border-radius: 3px;
+  padding-inline: 0.6rem;
+  white-space: nowrap;
+  color: #0a0a0a;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+[data-theme="sparky"] .y3d-nav-link:hover {
+  background: var(--orange);
+}
+[data-theme="sparky"] .y3d-nav-link > span {
+  display: none;
+}
+/* Home: ticker tape under the hero. */
+.sp-marquee {
+  animation: sp-marquee 30s linear infinite;
+}
+@keyframes sp-marquee {
+  to { transform: translateX(-50%); }
+}
+[data-theme="sparky"] .y3d-site-footer {
+  border-top: 6px solid var(--orange);
+}
+/* Gift finder: flat poster tiles instead of jewel-tone gradients. */
+[data-theme="sparky"] .y3d-gift-tile {
+  background: #ffffff;
+  color: #0a0a0a;
+  border: 3px solid #0a0a0a;
+}
+[data-theme="sparky"] li:nth-child(4n + 1) > .y3d-gift-tile {
+  background: var(--orange);
+}
+[data-theme="sparky"] li:nth-child(4n + 2) > .y3d-gift-tile {
+  background: var(--sun);
+}
+[data-theme="sparky"] li:nth-child(4n + 3) > .y3d-gift-tile {
+  background: #0a0a0a;
+  color: #ffffff;
+}
+[data-theme="sparky"] .y3d-gift-tile > span[aria-hidden="true"] {
+  display: none;
+}
+[data-theme="sparky"] .y3d-gift-tile .text-white\/75 {
+  color: inherit;
+  opacity: 0.8;
+}
+[data-theme="sparky"] .y3d-gift-tile .y3d-gift-icon {
+  background: #0a0a0a;
+  color: var(--orange);
+}
+[data-theme="sparky"] .y3d-gift-tile .bg-gold {
+  background: #0a0a0a;
+  color: var(--orange);
+}
+[data-theme="sparky"] li:nth-child(4n + 3) > .y3d-gift-tile .bg-gold {
+  background: var(--orange);
+  color: #0a0a0a;
+}
+/* The wide uppercase nav needs more room: drop the in-page links below 1280px. */
+@media (max-width: 1279px) {
+  [data-theme="sparky"] .y3d-nav-extra {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  [data-theme="sparky"] .y3d-nav-link {
+    font-size: 0.66rem;
+    padding-inline: 0.4rem;
+  }
+}
+@media (max-width: 1023px) {
+  [data-theme="sparky"] .y3d-nav-mid {
+    display: none;
+  }
+}

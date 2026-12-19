@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <rect width="600" height="600" fill="#ffffff"/>
+  <ellipse cx="300" cy="566" rx="120" ry="14" fill="#111214" opacity=".08"/>
+  <!-- legs -->
+  <rect x="248" y="366.6" width="44" height="175.39999999999998" rx="20" fill="#3a3550"/>
+  <rect x="308" y="366.6" width="44" height="175.39999999999998" rx="20" fill="#3a3550"/>
+  <rect x="240" y="540" width="56" height="24" rx="12" fill="#2b2735"/>
+  <rect x="304" y="540" width="56" height="24" rx="12" fill="#2b2735"/>
+  <!-- arms -->
+  <rect x="188" y="234" width="40" height="136.6" rx="20" fill="#1f8a7a"/>
+  <rect x="372" y="234" width="40" height="136.6" rx="20" fill="#1f8a7a"/>
+  <circle cx="208" cy="374.6" r="18" fill="#f3c6a5"/>
+  <circle cx="392" cy="374.6" r="18" fill="#f3c6a5"/>
+  <!-- torso -->
+  <rect x="220" y="220" width="160" height="156.6" rx="44" fill="#1f8a7a"/>
+  <path d="M274 222 Q300 250 326 222" fill="#f3c6a5"/>
+  <!-- head -->
+  <circle cx="300" cy="144" r="84" fill="#f3c6a5"/>
+  <path d="M216 140 Q222 46 300 54 Q378 46 384 140 Q346.2 91.92 308 102 Q258 91.92 216 140Z" fill="#2c211b"/>
+  <ellipse cx="269.76" cy="150" rx="10.08" ry="13.44" fill="#111214"/>
+  <ellipse cx="330.24" cy="150" rx="10.08" ry="13.44" fill="#111214"/>
+  <circle cx="273.12" cy="144" r="3.78" fill="#fff"/>
+  <circle cx="333.6" cy="144" r="3.78" fill="#fff"/>
+  <circle cx="249.6" cy="170.88" r="10.08" fill="#ff8a7a" opacity=".45"/>
+  <circle cx="350.4" cy="170.88" r="10.08" fill="#ff8a7a" opacity=".45"/>
+  <path d="M281.52 175.92000000000002 Q300 192.72 318.48 175.92000000000002" stroke="#7a3b2e" stroke-width="5.04" fill="none" stroke-linecap="round"/>
+  <!-- Semi-realistic (demo sample; the studio shows a "Demo mode" badge) -->
+</svg>
